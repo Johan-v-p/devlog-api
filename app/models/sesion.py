@@ -1,7 +1,10 @@
-from sqlalchemy import ForeignKey, Float
-from sqlalchemy.orm import Mapped, mapped_column
-from app.core.database import Base
 from datetime import date
+
+from sqlalchemy import Float, ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.core.database import Base
+
 
 class Sesion(Base):
     __tablename__ = "sesiones"

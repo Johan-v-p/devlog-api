@@ -1,7 +1,10 @@
-from sqlalchemy import String, ForeignKey, Float, Boolean
-from sqlalchemy.orm import Mapped, mapped_column
-from app.core.database import Base
 from datetime import date
+
+from sqlalchemy import Boolean, Float, ForeignKey, String
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.core.database import Base
+
 
 class MetasSemanal(Base):
     __tablename__ = "metas_semanales"

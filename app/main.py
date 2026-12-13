@@ -1,11 +1,12 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+from app.routers.auth import router as auth_router
 from app.routers.metas_semanales import router as metas_semanales_router
 from app.routers.sesion_tecnologias import router as sesion_tecnologias_router
 from app.routers.sesiones import router as sesiones_router
 from app.routers.tecnologias import router as tecnologias_router
 from app.routers.usuarios import router as usuarios_router
-from app.routers.auth import router as auth_router
 
 app = FastAPI()
 
