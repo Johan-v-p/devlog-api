@@ -1,39 +1,51 @@
-version: '3.8'
+# devlog-api · Docker Compose
+#
+#   Este archivo es la base: así corre en un servidor (por ejemplo el homelab).
+#   En el portátil, Docker Compose le suma solo docker-compose.override.yml
+#   (recarga automática y no arranca con el sistema).
+#   En el servidor, el .env lleva COMPOSE_FILE=docker-compose.yml para usar solo la base.
 
 services:
-  
   db:
     image: postgres:16-alpine
     container_name: devlog_db
-    restart: always
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
+    # Solo en 127.0.0.1: la ves desde la misma máquina (SQLTools, uv run, un túnel SSH), nunca desde la red
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
-  
   api:
-    build: . 
+    build: .
     container_name: devlog_api
+    restart: unless-stopped
     ports:
       - "8000:8000"
     environment:
-    - DATABASE_URL=${DATABASE_URL}
-    - APP_NAME=${APP_NAME}
-    - APP_VERSION=${APP_VERSION}
-    - DEBUG=${DEBUG}
-    - SECRET_KEY=${SECRET_KEY}
-    - ALGORITHM=${ALGORITHM}
-    - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES}
-
-
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+      # Dentro de Docker la base se llama «db», no localhost. Esta URL se arma con los datos de
+      # POSTGRES_* y no usa la DATABASE_URL del .env, así nunca apunta a producción por error.
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      APP_NAME: ${APP_NAME}
+      APP_VERSION: ${APP_VERSION}
+      DEBUG: ${DEBUG}
+      SECRET_KEY: ${SECRET_KEY}
+      ALGORITHM: ${ALGORITHM}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES}
+    # Aplica las migraciones pendientes y luego arranca la API
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
     depends_on:
-      - db 
+      db:
+        condition: service_healthy
 
 volumes:
   postgres_data:

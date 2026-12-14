@@ -207,21 +207,7 @@ cd devlog-api
 cp .env.example .env
 ```
 
-Edita `.env` con tus valores:
-
-```env
-DATABASE_URL=postgresql://devlog_user:devlog1234@db:5432/devlog_db
-APP_NAME=devlog-api
-APP_VERSION=0.1.0
-DEBUG=True
-SECRET_KEY=genera-una-clave-segura-aqui
-ALGORITHM=HS256
-ACCESS_TOKEN_EXPIRE_MINUTES=30
-POSTGRES_USER=devlog_user
-POSTGRES_PASSWORD=devlog1234
-POSTGRES_DB=devlog_db
-```
-
+Edita `.env` y cambia las contraseñas (`POSTGRES_PASSWORD`, la misma en `DATABASE_URL`, y `SECRET_KEY`).
 Para generar una `SECRET_KEY` segura:
 ```bash
 python3 -c "import secrets; print(secrets.token_hex(32))"
@@ -230,17 +216,19 @@ python3 -c "import secrets; print(secrets.token_hex(32))"
 ### 3. Levanta los contenedores
 
 ```bash
-docker compose up --build
+docker compose up -d --build
 ```
 
 Esto levanta:
-- **API** en `http://localhost:8000`
-- **PostgreSQL** en `localhost:5432`
+- **API** en `http://localhost:8000` (se recarga sola al guardar cambios en `app/`)
+- **PostgreSQL** en `127.0.0.1:5432` (solo visible desde tu máquina)
 
-### 4. Aplica las migraciones
+### 4. Migraciones
+
+Se aplican solas cada vez que arranca la API (`alembic upgrade head`). Para crear una nueva:
 
 ```bash
-docker exec devlog_api alembic upgrade head
+uv run alembic revision --autogenerate -m "describe el cambio"
 ```
 
 ### 5. Abre la documentación
@@ -248,6 +236,24 @@ docker exec devlog_api alembic upgrade head
 ```
 http://localhost:8000/docs
 ```
+
+---
+
+## 🌍 Entornos
+
+| Entorno | Dónde | Archivo de variables | Cómo se levanta |
+|---|---|---|---|
+| **Local** | Tu portátil | `.env` | `docker compose up -d` (usa `docker-compose.yml` + `docker-compose.override.yml`) |
+| **Homelab** | Servidor propio | `.env` del servidor, con `COMPOSE_FILE=docker-compose.yml` | `docker compose up -d --build` (sin recarga, arranca con el sistema) |
+| **Producción** | Render | Variables en el panel de Render (copia local en `.env.produccion`) | Deploy de Render |
+
+- `.env` y `.env.*` nunca se suben a git (solo `.env.example`).
+- Dentro de Docker la API arma su `DATABASE_URL` con los datos de `POSTGRES_*`: aunque copies una URL de producción
+  al `.env`, el contenedor sigue usando su propia base.
+- Para trabajar **a propósito** contra producción (por ejemplo, una migración):
+  ```bash
+  uv run --env-file .env.produccion alembic upgrade head
+  ```
 
 ---
 

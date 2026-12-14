@@ -4,6 +4,7 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
+from app.core.config import settings
 from app.core.database import Base
 
 config = context.config
@@ -15,7 +16,7 @@ target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
-    url = os.environ.get("DATABASE_URL") or config.get_main_option("sqlalchemy.url")
+    url = os.environ.get("DATABASE_URL") or settings.database_url
     context.configure(
         url=url,
         target_metadata=target_metadata,
@@ -27,7 +28,9 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-    url = os.environ.get("DATABASE_URL") or config.get_main_option("sqlalchemy.url")
+    # 1) la variable de entorno (Docker, o «uv run --env-file .env.produccion ...»)
+    # 2) si no hay, la de tu .env (pydantic-settings la lee en settings)
+    url = os.environ.get("DATABASE_URL") or settings.database_url
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
