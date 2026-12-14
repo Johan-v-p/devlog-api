@@ -239,6 +239,22 @@ http://localhost:8000/docs
 
 ---
 
+## 🖥️ Interfaz web
+
+La carpeta `web/` es una interfaz en HTML, CSS y JavaScript sin frameworks, en blanco y negro con estilo de manga:
+racha de días, horas de la semana, metas con progreso, sesiones con sus tecnologías y un catálogo de tecnologías.
+La sirve **nginx** (servicio `web` de Docker Compose) y le pasa `/api/` a la API, así la interfaz y la API
+comparten origen y no hace falta CORS ni escribir la dirección del servidor en el código.
+
+| Dónde | Interfaz | API |
+|---|---|---|
+| Portátil | http://localhost:8080 | http://localhost:8000/docs |
+| Homelab | http://valle-homelab.local:8080 | http://valle-homelab.local:8000/docs |
+
+La configuración de nginx está en `deploy/nginx.conf`. La fuente JetBrains Mono va incluida en `web/fuentes/` (licencia OFL).
+
+---
+
 ## 🌍 Entornos
 
 | Entorno | Dónde | Archivo de variables | Cómo se levanta |
