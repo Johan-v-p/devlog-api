@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es" data-tema="tinta">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#1e2127">
+  <title>devlog</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231e2127'/%3E%3Crect x='3' y='3' width='26' height='26' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Ctext x='16' y='22' font-family='monospace' font-weight='800' font-size='16' fill='%23fff' text-anchor='middle'%3Ed%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="fuentes/JetBrainsMono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="estilo.css">
+  <script>
+    // el tema elegido se aplica antes de pintar, sin parpadeo
+    try { const t = localStorage.getItem('devlog.tema'); if (t) document.documentElement.dataset.tema = t; } catch (e) {}
+  </script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Ir al contenido</a>
+  <div id="app" aria-busy="true"></div>
+  <div id="bocadillos" role="status" aria-live="polite"></div>
+  <noscript>devlog necesita JavaScript para funcionar.</noscript>
+</body>
+</html>
