@@ -1,0 +1,12 @@
+# Solo para desarrollo en tu portátil: Docker Compose lo suma solo a docker-compose.yml.
+#   - la API se recarga al guardar (tu carpeta app/ entra al contenedor)
+#   - nada arranca con el sistema: se enciende cuando haces «docker compose up -d»
+services:
+  db:
+    restart: "no"
+
+  api:
+    restart: "no"
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    volumes:
+      - ./app:/app/app
