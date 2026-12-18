@@ -1,3 +1,9 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Johan-v-p/devlog-api/main/docs/banner-tinta.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Johan-v-p/devlog-api/main/docs/banner-papel.svg">
+  <img alt="devlog: Registro diario de estudio: sesiones, rachas y metas." src="https://raw.githubusercontent.com/Johan-v-p/devlog-api/main/docs/banner-tinta.svg" width="100%">
+</picture>
+
 # DevLog API 📊
 
 > API REST para que developers registren y analicen su progreso de aprendizaje diario.
